@@ -1,0 +1,50 @@
+# Career-Ops — Canonical States (ENGLISH ONLY)
+
+states:
+  - id: evaluated
+    label: Evaluated
+    aliases: [evaluated]
+    description: Offer evaluated with report, pending decision
+    dashboard_group: evaluated
+
+  - id: applied
+    label: Applied
+    aliases: [applied, submitted, sent]
+    description: Application submitted
+    dashboard_group: applied
+
+  - id: responded
+    label: Responded
+    aliases: [responded]
+    description: Company has responded (not yet interview)
+    dashboard_group: responded
+
+  - id: interview
+    label: Interview
+    aliases: [interview, interviewing]
+    description: Active interview process
+    dashboard_group: interview
+
+  - id: offer
+    label: Offer
+    aliases: [offer, offered]
+    description: Offer received
+    dashboard_group: offer
+
+  - id: rejected
+    label: Rejected
+    aliases: [rejected, declined]
+    description: Rejected by company
+    dashboard_group: rejected
+
+  - id: discarded
+    label: Discarded
+    aliases: [discarded, closed, cancelled]
+    description: Discarded by candidate or role closed
+    dashboard_group: discarded
+
+  - id: skip
+    label: Skip
+    aliases: [skip, ignore, monitor]
+    description: Doesn't fit, do not apply
+    dashboard_group: skip
