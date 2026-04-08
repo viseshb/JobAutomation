@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * merge-tracker.mjs â€” Merge batch tracker additions into applications.md
+ * merge-tracker.mjs — Merge batch tracker additions into applications.md
  *
  * Handles multiple TSV formats:
  * - 9-col: num\tdate\tcompany\trole\tstatus\tscore\tpdf\treport\tnotes
@@ -8,7 +8,7 @@
  * - Pipe-delimited (markdown table row): | col | col | ... |
  *
  * Dedup: company normalized + role fuzzy match + report number match
- * If duplicate with higher score â†’ update in-place, update report link
+ * If duplicate with higher score → update in-place, update report link
  * Validates status against states.yml (rejects non-canonical, logs warning)
  *
  * Run: node career-ops/merge-tracker.mjs [--dry-run] [--verify]
@@ -39,27 +39,26 @@ function validateStatus(status) {
     if (valid.toLowerCase() === lower) return valid;
   }
 
-  // Aliases (English + legacy Spanish)
+  // Aliases
   const aliases = {
-    'sent': 'Applied', 'submitted': 'Applied', 'applied': 'Applied',
-    'closed': 'Discarded', 'cancelled': 'Discarded', 'discarded': 'Discarded',
-    'rejected': 'Rejected', 'declined': 'Rejected',
-    'skip': 'SKIP', 'no apply': 'SKIP', 'monitor': 'SKIP', 'ignore': 'SKIP',
-    'hold': 'Evaluated', 'pending': 'Evaluated', 'evaluated': 'Evaluated',
-    'interviewing': 'Interview',
-    'offered': 'Offer',
-    // Legacy Spanish aliases
-    'evaluada': 'Evaluated', 'aplicado': 'Applied', 'respondido': 'Responded',
-    'entrevista': 'Interview', 'oferta': 'Offer', 'rechazado': 'Rejected',
-    'descartado': 'Discarded', 'no aplicar': 'SKIP',
+    // Spanish → English
+    'evaluada': 'Evaluated', 'condicional': 'Evaluated', 'hold': 'Evaluated', 'evaluar': 'Evaluated', 'verificar': 'Evaluated',
+    'aplicado': 'Applied', 'enviada': 'Applied', 'aplicada': 'Applied', 'applied': 'Applied', 'sent': 'Applied',
+    'respondido': 'Responded',
+    'entrevista': 'Interview',
+    'oferta': 'Offer',
+    'rechazado': 'Rejected', 'rechazada': 'Rejected',
+    'descartado': 'Discarded', 'descartada': 'Discarded', 'cerrada': 'Discarded', 'cancelada': 'Discarded',
+    'no aplicar': 'SKIP', 'no_aplicar': 'SKIP', 'skip': 'SKIP', 'monitor': 'SKIP',
+    'geo blocker': 'SKIP',
   };
 
   if (aliases[lower]) return aliases[lower];
 
-  // DUP/Repost â†’ Discarded
-  if (/^(dup|repost)/i.test(lower)) return 'Discarded';
+  // DUPLICADO/Repost → Discarded
+  if (/^(duplicado|dup|repost)/i.test(lower)) return 'Discarded';
 
-  console.warn(`âš ï¸  Non-canonical status "${status}" â†’ defaulting to "Evaluated"`);
+  console.warn(`⚠️  Non-canonical status "${status}" → defaulting to "Evaluated"`);
   return 'Evaluated';
 }
 
@@ -111,7 +110,7 @@ function parseTsvContent(content, filename) {
   if (content.startsWith('|')) {
     parts = content.split('|').map(s => s.trim()).filter(Boolean);
     if (parts.length < 8) {
-      console.warn(`âš ï¸  Skipping malformed pipe-delimited ${filename}: ${parts.length} fields`);
+      console.warn(`⚠️  Skipping malformed pipe-delimited ${filename}: ${parts.length} fields`);
       return null;
     }
     // Format: num | date | company | role | score | status | pdf | report | notes
@@ -130,7 +129,7 @@ function parseTsvContent(content, filename) {
     // Tab-separated
     parts = content.split('\t');
     if (parts.length < 8) {
-      console.warn(`âš ï¸  Skipping malformed TSV ${filename}: ${parts.length} fields`);
+      console.warn(`⚠️  Skipping malformed TSV ${filename}: ${parts.length} fields`);
       return null;
     }
 
@@ -138,11 +137,10 @@ function parseTsvContent(content, filename) {
     // Heuristic: if col4 looks like a score and col5 looks like a status, they're swapped
     const col4 = parts[4].trim();
     const col5 = parts[5].trim();
-    const col4LooksLikeScore = /^\d+\.?\d*\/5$/.test(col4) || col4 === 'N/A' || col4 === 'DUP' || col4 === '—';
-    const col5LooksLikeScore = /^\d+\.?\d*\/5$/.test(col5) || col5 === 'N/A' || col5 === 'DUP' || col5 === '—';
-    const statusPattern = /^(evaluated|applied|responded|interview|offer|rejected|discarded|skip|evaluada|aplicado|respondido|entrevista|oferta|rechazado|descartado|no aplicar|cerrada|duplicado|repost|condicional|hold|monitor)/i;
-    const col4LooksLikeStatus = statusPattern.test(col4);
-    const col5LooksLikeStatus = statusPattern.test(col5);
+    const col4LooksLikeScore = /^\d+\.?\d*\/5$/.test(col4) || col4 === 'N/A' || col4 === 'DUP';
+    const col5LooksLikeScore = /^\d+\.?\d*\/5$/.test(col5) || col5 === 'N/A' || col5 === 'DUP';
+    const col4LooksLikeStatus = /^(evaluated|applied|responded|interview|offer|rejected|discarded|skip|evaluada|aplicado|respondido|entrevista|oferta|rechazado|descartado|no aplicar|cerrada|duplicado|repost|condicional|hold|monitor)/i.test(col4);
+    const col5LooksLikeStatus = /^(evaluated|applied|responded|interview|offer|rejected|discarded|skip|evaluada|aplicado|respondido|entrevista|oferta|rechazado|descartado|no aplicar|cerrada|duplicado|repost|condicional|hold|monitor)/i.test(col5);
 
     let statusCol, scoreCol;
     if (col4LooksLikeStatus && !col4LooksLikeScore) {
@@ -152,7 +150,7 @@ function parseTsvContent(content, filename) {
       // Swapped format: col4=score, col5=status
       statusCol = col5; scoreCol = col4;
     } else if (col5LooksLikeScore && !col4LooksLikeScore) {
-      // col5 is definitely score â†’ col4 must be status
+      // col5 is definitely score → col4 must be status
       statusCol = col4; scoreCol = col5;
     } else {
       // Default: standard format (status before score)
@@ -173,7 +171,7 @@ function parseTsvContent(content, filename) {
   }
 
   if (isNaN(addition.num) || addition.num === 0) {
-    console.warn(`âš ï¸  Skipping ${filename}: invalid entry number`);
+    console.warn(`⚠️  Skipping ${filename}: invalid entry number`);
     return null;
   }
 
@@ -202,7 +200,7 @@ for (const line of appLines) {
   }
 }
 
-console.log(`ðŸ“Š Existing: ${existingApps.length} entries, max #${maxNum}`);
+console.log(`📊 Existing: ${existingApps.length} entries, max #${maxNum}`);
 
 // Read tracker additions
 if (!existsSync(ADDITIONS_DIR)) {
@@ -212,7 +210,7 @@ if (!existsSync(ADDITIONS_DIR)) {
 
 const tsvFiles = readdirSync(ADDITIONS_DIR).filter(f => f.endsWith('.tsv'));
 if (tsvFiles.length === 0) {
-  console.log('âœ… No pending additions to merge.');
+  console.log('✅ No pending additions to merge.');
   process.exit(0);
 }
 
@@ -223,7 +221,7 @@ tsvFiles.sort((a, b) => {
   return numA - numB;
 });
 
-console.log(`ðŸ“¥ Found ${tsvFiles.length} pending additions`);
+console.log(`📥 Found ${tsvFiles.length} pending additions`);
 
 let added = 0;
 let updated = 0;
@@ -268,26 +266,26 @@ for (const file of tsvFiles) {
     const oldScore = parseScore(duplicate.score);
 
     if (newScore > oldScore) {
-      console.log(`ðŸ”„ Update: #${duplicate.num} ${addition.company} â€” ${addition.role} (${oldScore}â†’${newScore})`);
+      console.log(`🔄 Update: #${duplicate.num} ${addition.company} — ${addition.role} (${oldScore}→${newScore})`);
       const lineIdx = appLines.indexOf(duplicate.raw);
       if (lineIdx >= 0) {
-        const updatedLine = `| ${duplicate.num} | ${addition.date} | ${addition.company} | ${addition.role} | ${addition.score} | ${duplicate.status} | ${duplicate.pdf} | ${addition.report} | Re-eval ${addition.date} (${oldScore}â†’${newScore}). ${addition.notes} |`;
+        const updatedLine = `| ${duplicate.num} | ${addition.date} | ${addition.company} | ${addition.role} | ${addition.score} | ${duplicate.status} | ${duplicate.pdf} | ${addition.report} | Re-eval ${addition.date} (${oldScore}→${newScore}). ${addition.notes} |`;
         appLines[lineIdx] = updatedLine;
         updated++;
       }
     } else {
-      console.log(`â­ï¸  Skip: ${addition.company} â€” ${addition.role} (existing #${duplicate.num} ${oldScore} >= new ${newScore})`);
+      console.log(`⏭️  Skip: ${addition.company} — ${addition.role} (existing #${duplicate.num} ${oldScore} >= new ${newScore})`);
       skipped++;
     }
   } else {
-    // New entry â€” use the number from the TSV
+    // New entry — use the number from the TSV
     const entryNum = addition.num > maxNum ? addition.num : ++maxNum;
     if (addition.num > maxNum) maxNum = addition.num;
 
     const newLine = `| ${entryNum} | ${addition.date} | ${addition.company} | ${addition.role} | ${addition.score} | ${addition.status} | ${addition.pdf} | ${addition.report} | ${addition.notes} |`;
     newLines.push(newLine);
     added++;
-    console.log(`âž• Add #${entryNum}: ${addition.company} â€” ${addition.role} (${addition.score})`);
+    console.log(`➕ Add #${entryNum}: ${addition.company} — ${addition.role} (${addition.score})`);
   }
 }
 
@@ -315,11 +313,11 @@ if (!DRY_RUN) {
   for (const file of tsvFiles) {
     renameSync(join(ADDITIONS_DIR, file), join(MERGED_DIR, file));
   }
-  console.log(`\nâœ… Moved ${tsvFiles.length} TSVs to merged/`);
+  console.log(`\n✅ Moved ${tsvFiles.length} TSVs to merged/`);
 }
 
-console.log(`\nðŸ“Š Summary: +${added} added, ðŸ”„${updated} updated, â­ï¸${skipped} skipped`);
-if (DRY_RUN) console.log('(dry-run â€” no changes written)');
+console.log(`\n📊 Summary: +${added} added, 🔄${updated} updated, ⏭️${skipped} skipped`);
+if (DRY_RUN) console.log('(dry-run — no changes written)');
 
 // Optional verify
 if (VERIFY && !DRY_RUN) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * dedup-tracker.mjs â€” Remove duplicate entries from applications.md
+ * dedup-tracker.mjs — Remove duplicate entries from applications.md
  *
  * Groups by normalized company + fuzzy role match.
  * Keeps entry with highest score. If discarded entry had more advanced status,
@@ -21,16 +21,29 @@ const APPS_FILE = existsSync(join(CAREER_OPS, 'data/applications.md'))
 const DRY_RUN = process.argv.includes('--dry-run');
 
 // Status advancement order (higher = more advanced in pipeline)
-// Applied > Rejected because active application > terminal state
+// Aplicado > Rechazado because active application > terminal state
 const STATUS_RANK = {
+  // English canonicals (states.yml labels)
   'skip': 0,
   'discarded': 0,
-  'rejected': 1,  // Terminal â€” below active states
+  'rejected': 1,
   'evaluated': 2,
   'applied': 3,
   'responded': 4,
   'interview': 5,
   'offer': 6,
+  // Spanish aliases — kept for backwards compat with existing tracker data
+  'no_aplicar': 0,
+  'no aplicar': 0,
+  'descartado': 0,
+  'descartada': 0,
+  'rechazado': 1,  // Terminal — below active states
+  'rechazada': 1,
+  'evaluada': 2,
+  'aplicado': 3,
+  'respondido': 4,
+  'entrevista': 5,
+  'oferta': 6,
 };
 
 function normalizeCompany(name) {
@@ -90,7 +103,7 @@ const lines = content.split('\n');
 
 // Parse all entries
 const entries = [];
-const entryLineMap = new Map(); // num â†’ line index
+const entryLineMap = new Map(); // num → line index
 
 for (let i = 0; i < lines.length; i++) {
   if (!lines[i].startsWith('|')) continue;
@@ -101,7 +114,7 @@ for (let i = 0; i < lines.length; i++) {
   }
 }
 
-console.log(`ðŸ“Š ${entries.length} entries loaded`);
+console.log(`📊 ${entries.length} entries loaded`);
 
 // Group by company+role
 const groups = new Map();
@@ -157,7 +170,7 @@ for (const [company, companyEntries] of groups) {
         const parts = lines[lineIdx].split('|').map(s => s.trim());
         parts[6] = bestStatus;
         lines[lineIdx] = '| ' + parts.slice(1, -1).join(' | ') + ' |';
-        console.log(`  ðŸ“ #${keeper.num}: status promoted to "${bestStatus}" (from #${cluster.find(e => e.status === bestStatus)?.num})`);
+        console.log(`  📝 #${keeper.num}: status promoted to "${bestStatus}" (from #${cluster.find(e => e.status === bestStatus)?.num})`);
       }
     }
 
@@ -168,7 +181,7 @@ for (const [company, companyEntries] of groups) {
       if (lineIdx !== undefined) {
         linesToRemove.add(lineIdx);
         removed++;
-        console.log(`ðŸ—‘ï¸  Remove #${dup.num} (${dup.company} â€” ${dup.role}, ${dup.score}) â†’ kept #${keeper.num} (${keeper.score})`);
+        console.log(`🗑️  Remove #${dup.num} (${dup.company} — ${dup.role}, ${dup.score}) → kept #${keeper.num} (${keeper.score})`);
       }
     }
   }
@@ -180,14 +193,14 @@ for (const idx of sortedRemoveIndices) {
   lines.splice(idx, 1);
 }
 
-console.log(`\nðŸ“Š ${removed} duplicates removed`);
+console.log(`\n📊 ${removed} duplicates removed`);
 
 if (!DRY_RUN && removed > 0) {
   copyFileSync(APPS_FILE, APPS_FILE + '.bak');
   writeFileSync(APPS_FILE, lines.join('\n'));
-  console.log('âœ… Written to applications.md (backup: applications.md.bak)');
+  console.log('✅ Written to applications.md (backup: applications.md.bak)');
 } else if (DRY_RUN) {
-  console.log('(dry-run â€” no changes written)');
+  console.log('(dry-run — no changes written)');
 } else {
-  console.log('âœ… No duplicates found');
+  console.log('✅ No duplicates found');
 }

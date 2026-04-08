@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * verify-pipeline.mjs â€” Health check for career-ops pipeline integrity
+ * verify-pipeline.mjs — Health check for career-ops pipeline integrity
  *
  * Checks:
  * 1. All statuses are canonical (per states.yml)
@@ -35,26 +35,26 @@ const CANONICAL_STATUSES = [
 ];
 
 const ALIASES = {
-  'sent': 'applied', 'submitted': 'applied',
-  'closed': 'discarded', 'cancelled': 'discarded',
-  'declined': 'rejected',
-  'no apply': 'skip', 'monitor': 'skip', 'ignore': 'skip',
-  // Legacy Spanish
-  'evaluada': 'evaluated', 'aplicado': 'applied', 'respondido': 'responded',
-  'entrevista': 'interview', 'oferta': 'offer', 'rechazado': 'rejected',
-  'descartado': 'discarded', 'no aplicar': 'skip',
+  'evaluada': 'evaluated', 'condicional': 'evaluated', 'hold': 'evaluated', 'evaluar': 'evaluated', 'verificar': 'evaluated',
+  'aplicado': 'applied', 'enviada': 'applied', 'aplicada': 'applied', 'applied': 'applied', 'sent': 'applied',
+  'respondido': 'responded',
+  'entrevista': 'interview',
+  'oferta': 'offer',
+  'rechazado': 'rejected', 'rechazada': 'rejected',
+  'descartado': 'discarded', 'descartada': 'discarded', 'cerrada': 'discarded', 'cancelada': 'discarded',
+  'no aplicar': 'skip', 'no_aplicar': 'skip', 'monitor': 'skip', 'geo blocker': 'skip',
 };
 
 let errors = 0;
 let warnings = 0;
 
-function error(msg) { console.log(`âŒ ${msg}`); errors++; }
-function warn(msg) { console.log(`âš ï¸  ${msg}`); warnings++; }
-function ok(msg) { console.log(`âœ… ${msg}`); }
+function error(msg) { console.log(`❌ ${msg}`); errors++; }
+function warn(msg) { console.log(`⚠️  ${msg}`); warnings++; }
+function ok(msg) { console.log(`✅ ${msg}`); }
 
 // --- Read applications.md ---
 if (!existsSync(APPS_FILE)) {
-  console.log('\nðŸ“Š No applications.md found. This is normal for a fresh setup.');
+  console.log('\n📊 No applications.md found. This is normal for a fresh setup.');
   console.log('   The file will be created when you evaluate your first offer.\n');
   process.exit(0);
 }
@@ -75,7 +75,7 @@ for (const line of lines) {
   });
 }
 
-console.log(`\nðŸ“Š Checking ${entries.length} entries in applications.md\n`);
+console.log(`\n📊 Checking ${entries.length} entries in applications.md\n`);
 
 // --- Check 1: Canonical statuses ---
 let badStatuses = 0;
@@ -97,7 +97,7 @@ for (const e of entries) {
 
   // Check for dates in status
   if (/\d{4}-\d{2}-\d{2}/.test(e.status)) {
-    error(`#${e.num}: Status contains date: "${e.status}" â€” dates go in date column`);
+    error(`#${e.num}: Status contains date: "${e.status}" — dates go in date column`);
     badStatuses++;
   }
 }
@@ -114,7 +114,7 @@ for (const e of entries) {
 }
 for (const [key, group] of companyRoleMap) {
   if (group.length > 1) {
-    warn(`Possible duplicates: ${group.map(e => `#${e.num}`).join(', ')} (${group[0].company} â€” ${group[0].role})`);
+    warn(`Possible duplicates: ${group.map(e => `#${e.num}`).join(', ')} (${group[0].company} — ${group[0].role})`);
     dupes++;
   }
 }
@@ -137,7 +137,7 @@ if (brokenReports === 0) ok('All report links valid');
 let badScores = 0;
 for (const e of entries) {
   const s = e.score.replace(/\*\*/g, '').trim();
-  if (!/^\d+\.?\d*\/5$/.test(s) && !['N/A', 'DUP', '—', '-'].includes(s)) {
+  if (!/^\d+\.?\d*\/5$/.test(s) && s !== 'N/A' && s !== 'DUP') {
     error(`#${e.num}: Invalid score format: "${e.score}"`);
     badScores++;
   }
@@ -180,13 +180,13 @@ if (boldScores === 0) ok('No bold in scores');
 
 // --- Summary ---
 console.log('\n' + '='.repeat(50));
-console.log(`ðŸ“Š Pipeline Health: ${errors} errors, ${warnings} warnings`);
+console.log(`📊 Pipeline Health: ${errors} errors, ${warnings} warnings`);
 if (errors === 0 && warnings === 0) {
-  console.log('ðŸŸ¢ Pipeline is clean!');
+  console.log('🟢 Pipeline is clean!');
 } else if (errors === 0) {
-  console.log('ðŸŸ¡ Pipeline OK with warnings');
+  console.log('🟡 Pipeline OK with warnings');
 } else {
-  console.log('ðŸ”´ Pipeline has errors â€” fix before proceeding');
+  console.log('🔴 Pipeline has errors — fix before proceeding');
 }
 
 process.exit(errors > 0 ? 1 : 0);
