@@ -44,7 +44,7 @@ const SYSTEM_PATHS = [
   'modes/project.md',
   'modes/tracker.md',
   'modes/training.md',
-  'modes/de/',
+  // 'modes/de/' omitted — English-only workspace; re-add to sync DACH modes from upstream
   'CLAUDE.md',
   'AGENTS.md',
   'generate-pdf.mjs',
@@ -53,6 +53,8 @@ const SYSTEM_PATHS = [
   'dedup-tracker.mjs',
   'normalize-statuses.mjs',
   'cv-sync-check.mjs',
+  'doctor.mjs',
+  'check-liveness.mjs',
   'update-system.mjs',
   'batch/batch-prompt.md',
   'batch/batch-runner.sh',
