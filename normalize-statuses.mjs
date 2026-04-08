@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * normalize-statuses.mjs â€” Clean non-canonical states in applications.md
+ * normalize-statuses.mjs — Clean non-canonical states in applications.md
  *
  * Maps all non-canonical statuses to canonical ones per states.yml:
- *   Evaluated, Applied, Responded, Interview, Offer, Rejected, Discarded, SKIP
+ *   Evaluada, Aplicado, Respondido, Entrevista, Oferta, Rechazado, Descartado, NO APLICAR
  *
  * Also strips markdown bold (**) and dates from the status field,
  * moving DUPLICADO info to the notes column.
  *
- * Run: node normalize-statuses.mjs [--dry-run]
+ * Run: node career-ops/normalize-statuses.mjs [--dry-run]
  */
 
 import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'fs';
@@ -28,40 +28,40 @@ function normalizeStatus(raw) {
   let s = raw.replace(/\*\*/g, '').trim();
   const lower = s.toLowerCase();
 
-  // DUP variants â†’ Discarded
-  if (/^(duplicado|dup)\b/i.test(s)) {
+  // DUPLICADO variants → Discarded
+  if (/^duplicado/i.test(s) || /^dup\b/i.test(s)) {
     return { status: 'Discarded', moveToNotes: raw.trim() };
   }
 
-  // Closed/cancelled â†’ Discarded
-  if (/^(cerrada|closed|cancelled|cancelada)$/i.test(s)) return { status: 'Discarded' };
+  // CERRADA / Cancelada / Descartada → Discarded
+  if (/^cerrada$/i.test(s)) return { status: 'Discarded' };
+  if (/^cancelada/i.test(s)) return { status: 'Discarded' };
+  if (/^descartada$/i.test(s)) return { status: 'Discarded' };
+  if (/^descartado$/i.test(s)) return { status: 'Discarded' };
 
-  // Discarded variants
-  if (/^(descartada|descartado)$/i.test(s)) return { status: 'Discarded' };
+  // Rechazada / Rechazado → Rejected
+  if (/^rechazada?$/i.test(s)) return { status: 'Rejected' };
+  if (/^rechazado\s+\d{4}/i.test(s)) return { status: 'Rejected' };
 
-  // Rejected variants
-  if (/^(rechazada|rechazado)$/i.test(s)) return { status: 'Rejected' };
+  // Aplicado with date → Applied (strip date)
+  if (/^aplicado\s+\d{4}/i.test(s)) return { status: 'Applied' };
 
-  // Rejected/Applied with date â†’ strip date
-  if (/^(rejected|rechazado)\s+\d{4}/i.test(s)) return { status: 'Rejected' };
-  if (/^(applied|aplicado)\s+\d{4}/i.test(s)) return { status: 'Applied' };
+  // CONDICIONAL / HOLD / EVALUAR / Verificar → Evaluated
+  if (/^(condicional|hold|evaluar|verificar)$/i.test(s)) return { status: 'Evaluated' };
 
-  // Hold/conditional/pending â†’ Evaluated
-  if (/^(condicional|conditional|hold|monitor|pending)$/i.test(s)) return { status: 'Evaluated' };
+  // MONITOR → SKIP
+  if (/^monitor$/i.test(s)) return { status: 'SKIP' };
 
-  // Evaluar/verify â†’ Evaluated
-  if (/^(evaluar|verificar|evaluate)$/i.test(s)) return { status: 'Evaluated' };
-
-  // GEO BLOCKER â†’ SKIP
+  // GEO BLOCKER → SKIP
   if (/geo.?blocker/i.test(s)) return { status: 'SKIP' };
 
-  // Repost â†’ Discarded
+  // Repost #NNN → Discarded
   if (/^repost/i.test(s)) return { status: 'Discarded', moveToNotes: raw.trim() };
 
-  // "â€”" (em dash, no status) â†’ Discarded
-  if (s === 'â€”' || s === '-' || s === '') return { status: 'Discarded' };
+  // "—" (em dash, no status) → Discarded
+  if (s === '—' || s === '-' || s === '') return { status: 'Discarded' };
 
-  // Already canonical â€” just fix casing/bold
+  // Already canonical (English, per states.yml) — just fix casing/bold
   const canonical = [
     'Evaluated', 'Applied', 'Responded', 'Interview',
     'Offer', 'Rejected', 'Discarded', 'SKIP',
@@ -70,16 +70,16 @@ function normalizeStatus(raw) {
     if (lower === c.toLowerCase()) return { status: c };
   }
 
-  // Aliases (English + legacy Spanish)
-  const aliases = {
-    'sent': 'Applied', 'submitted': 'Applied', 'enviada': 'Applied', 'aplicada': 'Applied',
-    'evaluada': 'Evaluated', 'respondido': 'Responded', 'entrevista': 'Interview',
-    'oferta': 'Offer', 'offered': 'Offer',
-    'no aplicar': 'SKIP', 'no_aplicar': 'SKIP', 'skip': 'SKIP', 'ignore': 'SKIP',
-  };
-  if (aliases[lower]) return { status: aliases[lower] };
+  // Spanish aliases → English canonicals
+  if (['evaluada'].includes(lower)) return { status: 'Evaluated' };
+  if (['aplicado', 'enviada', 'aplicada', 'applied', 'sent'].includes(lower)) return { status: 'Applied' };
+  if (['respondido'].includes(lower)) return { status: 'Responded' };
+  if (['entrevista'].includes(lower)) return { status: 'Interview' };
+  if (['oferta'].includes(lower)) return { status: 'Offer' };
+  if (['cerrada', 'descartada'].includes(lower)) return { status: 'Discarded' };
+  if (['no aplicar', 'no_aplicar', 'skip'].includes(lower)) return { status: 'SKIP' };
 
-  // Unknown â€” flag it
+  // Unknown — flag it
   return { status: null, unknown: true };
 }
 
@@ -99,7 +99,7 @@ for (let i = 0; i < lines.length; i++) {
   if (!line.startsWith('|')) continue;
 
   const parts = line.split('|').map(s => s.trim());
-  // Format: ['', '#', 'date', 'company', 'role', 'score', 'STATUS', 'pdf', 'report', 'notes', '']
+  // Format: ['', '#', 'fecha', 'empresa', 'rol', 'score', 'STATUS', 'pdf', 'report', 'notas', '']
   if (parts.length < 9) continue;
   if (parts[1] === '#' || parts[1] === '---' || parts[1] === '') continue;
 
@@ -120,7 +120,7 @@ for (let i = 0; i < lines.length; i++) {
   const oldStatus = rawStatus;
   parts[6] = result.status;
 
-  // Move DUP info to notes if needed
+  // Move DUPLICADO info to notes if needed
   if (result.moveToNotes && parts[9]) {
     const existing = parts[9] || '';
     if (!existing.includes(result.moveToNotes)) {
@@ -140,25 +140,25 @@ for (let i = 0; i < lines.length; i++) {
   lines[i] = newLine;
   changes++;
 
-  console.log(`#${num}: "${oldStatus}" â†’ "${result.status}"`);
+  console.log(`#${num}: "${oldStatus}" → "${result.status}"`);
 }
 
 if (unknowns.length > 0) {
-  console.log(`\nâš ï¸  ${unknowns.length} unknown statuses:`);
+  console.log(`\n⚠️  ${unknowns.length} unknown statuses:`);
   for (const u of unknowns) {
     console.log(`  #${u.num} (line ${u.line}): "${u.rawStatus}"`);
   }
 }
 
-console.log(`\nðŸ“Š ${changes} statuses normalized`);
+console.log(`\n📊 ${changes} statuses normalized`);
 
 if (!DRY_RUN && changes > 0) {
   // Backup first
   copyFileSync(APPS_FILE, APPS_FILE + '.bak');
   writeFileSync(APPS_FILE, lines.join('\n'));
-  console.log('âœ… Written to applications.md (backup: applications.md.bak)');
+  console.log('✅ Written to applications.md (backup: applications.md.bak)');
 } else if (DRY_RUN) {
-  console.log('(dry-run â€” no changes written)');
+  console.log('(dry-run — no changes written)');
 } else {
-  console.log('âœ… No changes needed');
+  console.log('✅ No changes needed');
 }
