@@ -1,18 +1,18 @@
 cff-version: 1.2.0
 message: "If you use career-ops, please cite it using these metadata."
-title: "Career-Ops: AI-Powered Job Search Pipeline"
+title: "Career-Ops: Codex Job Search Pipeline"
 type: software
 authors:
-  - family-names: ""
-    given-names: ""
-    website: "https://"
-url: "https://"
-repository-code: "https://github.com//career-ops"
+  - family-names: "Contributors"
+    given-names: "JobAutomation"
+    website: ""
+url: ""
+repository-code: "https://github.com/viseshb/JobAutomation"
 license: MIT
 keywords:
   - ai
   - job-search
-  - claude-code
+  - codex
   - career
   - automation
   - llmops
