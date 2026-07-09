@@ -164,7 +164,7 @@ export function buildLocationFilter(locationFilter) {
   const block = normalizeKeywordList(locationFilter.block);
 
   return (location) => {
-    if (typeof location !== 'string' || location.trim() === '') return true;
+    if (typeof location !== 'string' || location.trim() === '') return locationFilter.require_known === true ? false : true;
     const lower = location.toLowerCase();
     if (alwaysAllow.length > 0 && alwaysAllow.some(k => lower.includes(k))) return true;
     if (block.length > 0 && block.some(k => lower.includes(k))) return false;
@@ -1379,8 +1379,9 @@ async function main() {
 }
 
 // Only run main() when invoked directly (`node scan.mjs`), not when imported by tests.
-// `|| ''` guards the case where Node is invoked without a script arg (e.g. `node -e`).
-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+// Compare the invoked basename; path/URL formats vary across shells on Windows.
+const invokedScript = process.argv[1] ? path.basename(process.argv[1]).toLowerCase() : '';
+if (invokedScript === 'scan.mjs') {
   main().catch(err => {
     console.error('Fatal:', err.message);
     process.exit(1);

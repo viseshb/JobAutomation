@@ -321,8 +321,10 @@ async function generatePDF() {
   // Anchored to the repo root (__dirname), not process.cwd(): running the script
   // from outside the repo used to falsely refuse in-repo outputs — and, worse,
   // would have allowed writes anywhere under an arbitrary cwd.
-  const relOut = relative(__dirname, outputPath);
-  if (relOut === '' || relOut.startsWith('..') || isAbsolute(relOut)) {
+  const rootPath = resolve(process.cwd());
+  const rootCmp = process.platform === 'win32' ? rootPath.toLowerCase() : rootPath;
+  const outCmp = process.platform === 'win32' ? outputPath.toLowerCase() : outputPath;
+  if (outCmp !== rootCmp && !outCmp.startsWith(rootCmp + sep)) {
     console.error(`Refusing to write the PDF outside the project directory: ${outputPath}`);
     process.exit(1);
   }
@@ -483,7 +485,7 @@ export async function renderHtmlToPdf(html, outputPath, opts = {}) {
   }
 }
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+const isMain = process.argv[1] && process.argv[1].toLowerCase().endsWith('generate-pdf.mjs');
 if (isMain) {
   generatePDF().catch((err) => {
     console.error('❌ PDF generation failed:', err.message);
