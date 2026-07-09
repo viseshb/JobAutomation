@@ -70,9 +70,7 @@ npm run build:dashboard
 ## Repository
 
 - GitHub: https://github.com/viseshb/JobAutomation
-- Author: JobAutomation Maintainer
-- Portfolio: 
-- LinkedIn: 
+- Maintainer: project maintainers
 
 ## License
 

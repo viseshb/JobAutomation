@@ -2,7 +2,7 @@
 
 ## Origin
 
-JobAutomation is JobAutomation Maintainer's Codex-first job search automation workspace. It is adapted for an English-only, Codex-only workflow and should stay focused on the user CV, profile, target roles, and application pipeline.
+JobAutomation is a Codex-first job search automation workspace. It is adapted for an English-only, Codex-only workflow and should stay focused on the local user's CV, profile, target roles, and application pipeline.
 
 **It is designed to be made personal.** If the archetypes, scoring, templates, or scanner rules do not match the user's search, edit the user-layer files rather than hard-coding personal facts into shared system files.
 

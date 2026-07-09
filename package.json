@@ -56,8 +56,8 @@
     "jobautomation",
     "playwright"
   ],
-  "author": "JobAutomation Maintainer",
-  "homepage": "",
+  "author": "JobAutomation contributors",
+  "homepage": "https://github.com/viseshb/JobAutomation",
   "repository": {
     "type": "git",
     "url": "https://github.com/viseshb/JobAutomation"
