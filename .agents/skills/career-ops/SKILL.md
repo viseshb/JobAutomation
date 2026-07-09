@@ -14,7 +14,7 @@ JobAutomation is a Codex-first job search command center. Use this router when t
 
 ## Invocation
 
-Interactive Codex sessions should run from the repository root. Slash commands are not required; natural-language prompts are the supported interface.
+Interactive Codex sessions should run from the repository root with `codex`. Slash commands are not required; natural-language prompts are the supported interface, and if `/career-ops` is unavailable, ask Codex to run the mode in plain language. For one-shot workers, use `codex exec "prompt"`.
 
 Examples:
 
