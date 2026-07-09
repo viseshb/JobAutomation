@@ -276,16 +276,17 @@ if (rentsync) {
 console.log('\n--- 10. CLI behavior ---');
 
 const scriptPath = join(dirname(fileURLToPath(import.meta.url)), 'process-quality.mjs');
+const nodeBin = process.execPath;
 
 try {
-  execFileSync('node', [scriptPath, '--self-test'], { encoding: 'utf-8', timeout: 10000 });
+  execFileSync(nodeBin, [scriptPath, '--self-test'], { encoding: 'utf-8', timeout: 10000 });
   ok('--self-test exits 0', true);
 } catch (e) {
   ok('--self-test exits 0', false);
   console.log(`    exit code: ${e.status}, stderr: ${e.stderr?.slice(0, 200)}`);
 }
 
-const defaultOut = execFileSync('node', [scriptPath], {
+const defaultOut = execFileSync(nodeBin, [scriptPath], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
@@ -303,7 +304,7 @@ eq('default minThreshold = 1', defaultJson.metadata.minThreshold, 1);
 const missingFileTmpDir = mkdtempSync(join(tmpdir(), 'process-quality-missing-'));
 const missingFilePath = join(missingFileTmpDir, 'does-not-exist.md');
 try {
-  const missingOut = execFileSync('node', [scriptPath, '--file', missingFilePath], {
+  const missingOut = execFileSync(nodeBin, [scriptPath, '--file', missingFilePath], {
     encoding: 'utf-8', timeout: 10000,
     cwd: dirname(scriptPath),
   });
@@ -324,7 +325,7 @@ try {
   writeFileSync(fixturePath, table([
     '| FixtureCo | Role | Prescreen | 2026-07-01 | Someone | Scheduled | [process-friction: fixture reason] |',
   ]));
-  const fixtureOut = execFileSync('node', [scriptPath, '--file', fixturePath], {
+  const fixtureOut = execFileSync(nodeBin, [scriptPath, '--file', fixturePath], {
     encoding: 'utf-8', timeout: 10000,
     cwd: dirname(scriptPath),
   });
@@ -336,21 +337,21 @@ try {
   rmSync(fixtureTmpDir, { recursive: true, force: true });
 }
 
-const thresholdOut = execFileSync('node', [scriptPath, '--min-threshold', '3'], {
+const thresholdOut = execFileSync(nodeBin, [scriptPath, '--min-threshold', '3'], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
 const thresholdJson = JSON.parse(thresholdOut);
 eq('--min-threshold sets minThreshold in metadata', thresholdJson.metadata.minThreshold, 3);
 
-const badThresholdOut = execFileSync('node', [scriptPath, '--min-threshold', 'abc'], {
+const badThresholdOut = execFileSync(nodeBin, [scriptPath, '--min-threshold', 'abc'], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
 const badThresholdJson = JSON.parse(badThresholdOut);
 eq('--min-threshold abc falls back to 1', badThresholdJson.metadata.minThreshold, 1);
 
-const summaryOut = execFileSync('node', [scriptPath, '--summary'], {
+const summaryOut = execFileSync(nodeBin, [scriptPath, '--summary'], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });

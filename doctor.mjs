@@ -85,13 +85,17 @@ async function checkPlaywright() {
 
 // The browser tools (`browser_navigate` / `browser_snapshot`) that scan / pipeline /
 // apply rely on are provided by the Playwright MCP server, usually registered through a
-// project-level MCP config (for example `.mcp.json` or your Codex Playwright MCP config). When no common config is detected, SPA job boards can
+// project-level MCP config. When no common config is detected, SPA job boards can
 // silently return empty or stale content (#522), so doctor surfaces a non-fatal warning
 // instead of letting it fail invisibly.
 const PLAYWRIGHT_MCP_WARNING = 'Playwright MCP tools not detected';
 
 function playwrightMcpConfigured(root) {
-  const configFiles = ['.mcp.json'];
+  const configFiles = [
+    '.mcp.json',
+    '.codex/settings.json',
+    '.codex/settings.local.json',
+  ];
   for (const rel of configFiles) {
     const file = join(root, ...rel.split('/'));
     if (!existsSync(file)) continue;
@@ -137,8 +141,8 @@ function checkPlaywrightMcp(root) {
     label: PLAYWRIGHT_MCP_WARNING,
     fix: [
       'Browser-driven JD fetching and liveness checks (scan / pipeline / apply) need the',
-      'Playwright MCP server. No project-level MCP config was detected in `.mcp.json`',
-      'or your Codex/Playwright MCP config, so SPA job boards may return empty or stale content.',
+      'Playwright MCP server. No project-level MCP config was detected in `.mcp.json`,',
+      '`.codex/settings.json`, or `.codex/settings.local.json`, so SPA job boards may return empty or stale content.',
       'Tracking: https://github.com/viseshb/JobAutomation/issues/506',
     ],
   };

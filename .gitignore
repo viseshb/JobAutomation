@@ -113,4 +113,4 @@ codex-batch-apply.mjs
 codex-submit-remaining.mjs
 ashby-headed-prefill.mjs
 data/codex-batch-*.mjs
-test-all.mjs
+!test-all.mjs

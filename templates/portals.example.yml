@@ -14,6 +14,12 @@
 #   3. Add/remove companies in tracked_companies
 #   4. Adjust search_queries for your preferred job boards
 #   5. Set enabled: false on companies you don't care about
+#
+# Optional local parser contract:
+#   Use a small in-repo parser only when generic ATS/API providers are insufficient
+#   and you already know their target careers URL. Example parser paths:
+#   - scripts/parsers/example-js-company-jobs.js
+#   - scripts/parsers/example_python_company_jobs.py
 
 # -- Title filter --
 # The scanner uses these keywords to decide if a title is relevant.

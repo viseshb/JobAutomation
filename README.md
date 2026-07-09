@@ -21,13 +21,19 @@ npm run doctor
 npm run verify
 ```
 
-Then run Codex in this repo and ask it to use the mode you need:
+Then run Codex in this repo with `codex` and ask it to use the mode you need. Slash commands are not guaranteed in Codex, so plain language prompts are the supported fallback; see [docs/CODEX.md](docs/CODEX.md) for the full Codex guide.
 
 ```text
 Run JobAutomation scan mode
 Run JobAutomation pipeline mode
 Run JobAutomation pdf mode for this role
 Evaluate this job description with JobAutomation
+```
+
+For one-shot workers, use `codex exec`:
+
+```bash
+codex exec "Run career-ops scan mode in this repo."
 ```
 
 ## Main Files

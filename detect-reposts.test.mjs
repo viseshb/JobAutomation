@@ -815,10 +815,11 @@ ok('500 rows across 50 companies completes without throwing', true);
 console.log('\n--- 12. CLI behavior ---');
 
 const scriptPath = join(dirname(fileURLToPath(import.meta.url)), 'detect-reposts.mjs');
+const nodeBin = process.execPath;
 
 // Test --self-test exit code
 try {
-  execFileSync('node', [scriptPath, '--self-test'], { encoding: 'utf-8', timeout: 10000 });
+  execFileSync(nodeBin, [scriptPath, '--self-test'], { encoding: 'utf-8', timeout: 10000 });
   ok('--self-test exits 0', true);
 } catch (e) {
   ok('--self-test exits 0', false);
@@ -826,7 +827,7 @@ try {
 }
 
 // Test --window flag
-const windowOut = execFileSync('node', [scriptPath, '--window', '30'], {
+const windowOut = execFileSync(nodeBin, [scriptPath, '--window', '30'], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
@@ -835,14 +836,14 @@ ok('--window produces valid JSON output', typeof windowJson === 'object' && 'met
 eq('--window sets windowDays in metadata', windowJson.metadata.windowDays, 30);
 
 // Test --summary flag
-const summaryOut = execFileSync('node', [scriptPath, '--summary'], {
+const summaryOut = execFileSync(nodeBin, [scriptPath, '--summary'], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
 ok('--summary produces human-readable output', summaryOut.includes('Repost Detector'));
 
 // Test no args (default JSON output)
-const defaultOut = execFileSync('node', [scriptPath], {
+const defaultOut = execFileSync(nodeBin, [scriptPath], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
@@ -853,7 +854,7 @@ ok('default has clusters array', 'clusters' in defaultJson && Array.isArray(defa
 eq('default windowDays = 90', defaultJson.metadata.windowDays, 90);
 
 // Test --window with non-numeric value (falls back to default)
-const badWindowOut = execFileSync('node', [scriptPath, '--window', 'abc'], {
+const badWindowOut = execFileSync(nodeBin, [scriptPath, '--window', 'abc'], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
@@ -861,7 +862,7 @@ const badWindowJson = JSON.parse(badWindowOut);
 eq('--window abc falls back to 90', badWindowJson.metadata.windowDays, 90);
 
 // Test --window with no value (falls back to default)
-const noWindowOut = execFileSync('node', [scriptPath, '--window'], {
+const noWindowOut = execFileSync(nodeBin, [scriptPath, '--window'], {
   encoding: 'utf-8', timeout: 10000,
   cwd: dirname(scriptPath),
 });
