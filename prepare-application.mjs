@@ -21,11 +21,13 @@
 import { readFileSync, existsSync, statSync } from 'fs';
 import { basename, resolve, dirname, relative, isAbsolute } from 'path';
 import { fileURLToPath } from 'url';
+import yaml from 'js-yaml';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
 const ALLOWED_HOSTS = new Set([
   'boards.greenhouse.io',
+  'job-boards.greenhouse.io',
   'greenhouse.io',
   'jobs.ashbyhq.com',
   'ashbyhq.com',
@@ -98,7 +100,7 @@ const SAFE_SLUG = /^[a-zA-Z0-9._-]+$/;
  */
 function detectAts(url) {
   const path = url.pathname;
-  const GH  = new Set(['boards.greenhouse.io', 'greenhouse.io']);
+  const GH  = new Set(['boards.greenhouse.io', 'job-boards.greenhouse.io', 'greenhouse.io']);
   const ASH = new Set(['jobs.ashbyhq.com', 'ashbyhq.com']);
   const LEV = new Set(['jobs.lever.co', 'jobs.eu.lever.co', 'lever.co']);
 
@@ -131,22 +133,25 @@ function readProfile() {
   const profilePath = resolve(ROOT, 'config/profile.yml');
   if (!existsSync(profilePath)) return {};
   const raw = readFileSync(profilePath, 'utf-8');
+  const doc = yaml.load(raw) || {};
+  const candidate = doc.candidate || {};
 
   const pick = (key) => {
     const m = raw.match(new RegExp(`^\\s*${key}:\\s*["']?([^"'\\n]+?)["']?\\s*$`, 'm'));
     return m ? m[1].trim() : '';
   };
 
-  const fullName = pick('full_name');
+  const fullName = candidate.full_name || pick('full_name');
   const [firstName, ...rest] = fullName.split(' ');
   return {
     firstName:    firstName || '',
     lastName:     rest.join(' ') || '',
-    email:        pick('email'),
-    phone:        pick('phone'),
-    location:     pick('location'),
-    linkedin:     pick('linkedin'),
-    portfolioUrl: pick('portfolio_url'),
+    email:        candidate.email || pick('email'),
+    phone:        candidate.phone || pick('phone'),
+    location:     candidate.location || pick('location'),
+    linkedin:     candidate.linkedin || pick('linkedin'),
+    portfolioUrl: candidate.portfolio_url || pick('portfolio_url'),
+    defaults:     doc.application_defaults || {},
   };
 }
 
@@ -170,6 +175,13 @@ function readCover() {
 // ── Field maps per ATS ────────────────────────────────────────────────
 
 function buildGreenhouseFields(profile, cover, pdfFile) {
+  const defaults = profile.defaults || {};
+  const education = defaults.education || {};
+  const location = defaults.location || {};
+  const workAuth = defaults.work_authorization || {};
+  const priorPlatforms = defaults.prior_platforms || {};
+  const referrals = defaults.referrals || {};
+  const demographics = defaults.demographics || {};
   return [
     ['first_name',   profile.firstName],
     ['last_name',    profile.lastName],
@@ -179,10 +191,33 @@ function buildGreenhouseFields(profile, cover, pdfFile) {
     cover ? ['cover_letter', `${cover.wordCount} words — ${cover.text.slice(0, 80).replace(/\n/g, ' ')}…`] : null,
     profile.linkedin     ? ['linkedin_profile', profile.linkedin]     : null,
     profile.portfolioUrl ? ['website',          profile.portfolioUrl] : null,
+    ['school', education.school],
+    ['school_fallback_if_missing', education.ats_school_fallback],
+    ['degree', education.degree],
+    ['highest_degree', education.greenhouse_highest_degree || education.degree],
+    ['major_or_discipline', education.major || education.discipline],
+    ['education_end_year', education.end_year],
+    ['state_of_residence', location.state_abbreviation || location.state],
+    ['requires_sponsorship', workAuth.require_sponsorship_now_or_future],
+    ['outlier_registered_or_worked', priorPlatforms.outlier_registered_or_worked],
+    ['referred_by_employee', referrals.referred_by_employee],
+    ['gender', demographics.gender],
+    ['race_ethnicity', demographics.race_ethnicity],
+    ['hispanic_latino', demographics.hispanic_latino],
+    ['veteran_status', demographics.veteran_status],
+    ['disability_status', demographics.disability_status],
+    ['sexual_orientation', demographics.sexual_orientation],
   ].filter(Boolean);
 }
 
 function buildAshbyFields(profile, cover, pdfFile) {
+  const defaults = profile.defaults || {};
+  const education = defaults.education || {};
+  const location = defaults.location || {};
+  const workAuth = defaults.work_authorization || {};
+  const priorPlatforms = defaults.prior_platforms || {};
+  const referrals = defaults.referrals || {};
+  const demographics = defaults.demographics || {};
   return [
     ['firstName', profile.firstName],
     ['lastName',  profile.lastName],
@@ -191,6 +226,22 @@ function buildAshbyFields(profile, cover, pdfFile) {
     ['resume',    `${pdfFile}  ← attach this file`],
     cover ? ['coverLetter', `(${cover.wordCount} words — paste from cover file)`] : null,
     profile.linkedin ? ['linkedInUrl', profile.linkedin] : null,
+    ['school', education.school],
+    ['school_fallback_if_missing', education.ats_school_fallback],
+    ['degree', education.degree],
+    ['highest_degree', education.greenhouse_highest_degree || education.degree],
+    ['major_or_discipline', education.major || education.discipline],
+    ['education_end_year', education.end_year],
+    ['state_of_residence', location.state_abbreviation || location.state],
+    ['requires_sponsorship', workAuth.require_sponsorship_now_or_future],
+    ['outlier_registered_or_worked', priorPlatforms.outlier_registered_or_worked],
+    ['referred_by_employee', referrals.referred_by_employee],
+    ['gender', demographics.gender],
+    ['race_ethnicity', demographics.race_ethnicity],
+    ['hispanic_latino', demographics.hispanic_latino],
+    ['veteran_status', demographics.veteran_status],
+    ['disability_status', demographics.disability_status],
+    ['sexual_orientation', demographics.sexual_orientation],
   ].filter(Boolean);
 }
 
