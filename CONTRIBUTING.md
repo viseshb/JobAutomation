@@ -39,4 +39,4 @@ go build .
 ## Links
 
 - Issues: https://github.com/viseshb/JobAutomation/issues
-- Maintainer: Visesh Bentula
+- Maintainer: project maintainers

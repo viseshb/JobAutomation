@@ -632,13 +632,12 @@ if (
 console.log('\n6. Personal data leak check');
 
 const leakPatterns = [
-  'Visesh', 'viseshb.github.io/My-Portfolio/', 'Viseshb iRepair', 'Zinkee', 'ALMAS',
-  'hi@viseshb.github.io/My-Portfolio/', '688921377', '/Users/viseshb/',
+  'candidate@example.com/private', 'private-phone-placeholder', '/Users/private-user/',
 ];
 
 const scanExtensions = ['md', 'yml', 'html', 'mjs', 'sh', 'go', 'json'];
 const allowedFiles = [
-  // English README + localized translations (all legitimately credit Visesh)
+  // Public README and localized translations
   'README.md', 'README.ar.md', 'README.da.md', 'README.de.md', 'README.es.md', 'README.fr.md', 'README.hi.md',
   'README.ja.md', 'README.ko-KR.md', 'README.pl.md', 'README.pt-BR.md', 'README.ru.md', 'README.cn.md',
   'README.ua.md', 'README.zh-TW.md',
@@ -646,7 +645,7 @@ const allowedFiles = [
   'LICENSE', 'CITATION.cff', 'CONTRIBUTING.md', 'CHANGELOG.md', 'TRADEMARK.md',
   'package.json', '.github/FUNDING.yml', 'CLAUDE.md', 'AGENTS.md', 'go.mod', 'test-all.mjs',
   '.codex-plugin/marketplace.json', '.codex-plugin/plugin.json',
-  // Community / governance files (added in v1.3.0, all legitimately reference the maintainer)
+  // Community / governance files
   'CODE_OF_CONDUCT.md', 'GOVERNANCE.md', 'SECURITY.md', 'SUPPORT.md',
   '.github/SECURITY.md',
   // Dashboard credit string

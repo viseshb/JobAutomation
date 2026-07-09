@@ -3,10 +3,8 @@ message: "If you use career-ops, please cite it using these metadata."
 title: "Career-Ops: Codex Job Search Pipeline"
 type: software
 authors:
-  - family-names: "Bentula"
-    given-names: "Visesh"
-    website: "https://viseshb.github.io/My-Portfolio/"
-url: "https://viseshb.github.io/My-Portfolio/"
+  - name: "JobAutomation contributors"
+url: "https://github.com/viseshb/JobAutomation"
 repository-code: "https://github.com/viseshb/JobAutomation"
 license: MIT
 keywords:
